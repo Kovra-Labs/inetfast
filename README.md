@@ -47,11 +47,13 @@ Builds for distribution are made **only on GitHub Actions**. Locally you only ru
 # 2. Rust (if missing)
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 # 3. Run
-./scripts/dev.sh            # cargo tauri dev (or cargo run -p inetfast); on Linux also adds a dev desktop entry for the app icon
+./scripts/dev.sh            # cargo tauri dev (or cargo run -p inetfast)
 cargo test -p inetfast-core # engine tests
 ```
 
 The UI is plain HTML, CSS and JS in `ui/`, so there is no Node or bundler step.
+
+Dev builds only run; they install nothing on your system. They keep settings and history in separate folders (`com.inetfast.desktop.dev`), do not register with browsers or start on login, and do not add a desktop entry. To test the extension against a dev build, click **Settings → Browser → Register with browsers** once, and **Unregister** when you are done.
 
 ### Project layout
 

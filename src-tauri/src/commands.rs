@@ -144,10 +144,12 @@ pub fn save_settings(app: AppHandle, state: State<'_, AppState>, settings: AppSe
     std::fs::create_dir_all(&s.engine.download_dir).map_err(|_| "Cannot create the download folder")?;
     state.manager.set_config(s.engine.clone()).map_err(err)?;
     s.save().map_err(err)?;
-    let autolaunch = app.autolaunch();
-    let _ = if s.autostart { autolaunch.enable() } else { autolaunch.disable() };
-    // Keep the browser allow-list in sync with settings.
-    let _ = integration::register(&s);
+    if !crate::paths::IS_DEV {
+        let autolaunch = app.autolaunch();
+        let _ = if s.autostart { autolaunch.enable() } else { autolaunch.disable() };
+        // Keep the browser allow-list in sync with settings.
+        let _ = integration::register(&s);
+    }
     let language_changed = state.settings().language != s.language;
     state.set_settings(s.clone());
     if language_changed {

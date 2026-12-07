@@ -70,8 +70,10 @@ fn run(minimized_arg: bool) {
                     log::error!("browser bridge failed to start: {e}");
                 }
             });
-            if let Err(e) = integration::register(&settings) {
-                log::warn!("browser registration failed: {e}");
+            if !paths::IS_DEV {
+                if let Err(e) = integration::register(&settings) {
+                    log::warn!("browser registration failed: {e}");
+                }
             }
             if settings.resume_on_start {
                 tauri::async_runtime::spawn(async move { manager.resume_all() });
