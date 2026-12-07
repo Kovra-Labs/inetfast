@@ -2,9 +2,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod bridge;
+mod changelog;
 mod clipboard;
 mod commands;
 mod extension_status;
+mod i18n;
 mod integration;
 mod native_host;
 mod paths;
@@ -81,6 +83,7 @@ fn run(minimized_arg: bool) {
             tray::create(app)?;
             commands::sync_extension_copy(&handle);
             clipboard::start(handle.clone());
+            updater::start_auto_check(handle.clone());
             if !start_hidden {
                 show_main_window(&handle);
             }
@@ -120,6 +123,8 @@ fn run(minimized_arg: bool) {
             commands::extension_status,
             commands::open_firefox_addon,
             commands::finish_onboarding,
+            commands::changelog,
+            commands::whats_new,
             updater::check_update,
             updater::install_update,
         ])
@@ -149,18 +154,20 @@ async fn forward_events(app: AppHandle, mut rx: UnboundedReceiver<Event>) {
             Event::Progress(p) => {
                 let _ = app.emit("download-progress", p);
             }
-            Event::Completed(rec) => notify(&app, "Download complete", &rec.file_name),
+            Event::Completed(rec) => notify(&app, i18n::Key::DownloadComplete, &rec.file_name),
             Event::Failed(rec) => notify(
                 &app,
-                "Download failed",
+                i18n::Key::DownloadFailed,
                 &format!("{}: {}", rec.file_name, rec.error.unwrap_or_default()),
             ),
         }
     }
 }
 
-pub fn notify(app: &AppHandle, title: &str, body: &str) {
-    if app.state::<AppState>().settings().notify_on_complete {
+pub fn notify(app: &AppHandle, title: i18n::Key, body: &str) {
+    let settings = app.state::<AppState>().settings();
+    if settings.notify_on_complete {
+        let title = i18n::tr(&settings.language, title);
         let _ = app.notification().builder().title(title).body(body).show();
     }
 }

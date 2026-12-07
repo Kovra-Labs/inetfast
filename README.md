@@ -15,7 +15,8 @@
 - **Light and dark mode** that follows the system or is toggled from the toolbar.
 - **Clipboard monitor**: copy a download link and the add dialog opens, with no extension needed.
 - **Tray icon**, start on login, start minimized and desktop notifications.
-- **Signed in-app updates** from GitHub Releases.
+- **Signed in-app updates** from GitHub Releases, checked at start-up and every 6 hours, with the list of changes shown before installing and a "What's new" note after an update ([CHANGELOG.md](CHANGELOG.md)).
+- **English and Indonesian** interface (Settings → General → Language; English by default).
 
 ## Install
 
@@ -75,7 +76,7 @@ extension ──native messaging──▶ inetfast (host mode, same binary)
 
 1. Generate the updater signing key once with `cargo tauri signer generate -w ~/.tauri/inetfast.key`, then put the public key into `src-tauri/tauri.conf.json` → `plugins.updater.pubkey`.
 2. Add these repository secrets: `TAURI_SIGNING_PRIVATE_KEY` (the content of the key file) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. For the Firefox add-on also add `AMO_API_KEY` and `AMO_API_SECRET` (see [docs/publishing-firefox.md](docs/publishing-firefox.md)).
-3. Bump the version in `src-tauri/Cargo.toml`, then push a tag such as `v0.1.0`. The workflow builds Windows and Linux installers, creates a draft release with `latest.json` for the updater, attaches the Chrome and Firefox extension zips, and submits the Firefox add-on to addons.mozilla.org.
+3. Bump the version in `src-tauri/Cargo.toml` and add a section for it to **both** `CHANGELOG.md` and `CHANGELOG.id.md` (a test fails otherwise), then push a tag such as `v0.1.0`. The workflow builds Windows and Linux installers, creates a draft release whose notes (also shown in the app's update dialog) come from the changelogs, with `latest.json` for the updater, attaches the Chrome and Firefox extension zips, and submits the Firefox add-on to addons.mozilla.org.
 4. The extension has its own version. Bump `extension/manifest.json` only when `extension/` changes; an unchanged version is skipped on AMO.
 
 ## License

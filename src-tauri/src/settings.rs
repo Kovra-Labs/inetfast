@@ -43,6 +43,10 @@ pub struct AppSettings {
     pub engine: EngineConfig,
     /// "system" | "light" | "dark"
     pub theme: String,
+    /// UI language: "en" | "id".
+    pub language: String,
+    /// App version that last ran; a change shows "What's new".
+    pub last_run_version: String,
     pub close_to_tray: bool,
     pub start_minimized: bool,
     pub autostart: bool,
@@ -65,6 +69,8 @@ impl Default for AppSettings {
                 ..Default::default()
             },
             theme: "system".into(),
+            language: "en".into(),
+            last_run_version: String::new(),
             close_to_tray: true,
             start_minimized: false,
             autostart: false,
@@ -119,6 +125,9 @@ impl AppSettings {
         }
         if !matches!(self.theme.as_str(), "system" | "light" | "dark") {
             self.theme = "system".into();
+        }
+        if !crate::i18n::LANGUAGES.contains(&self.language.as_str()) {
+            self.language = "en".into();
         }
         let mut exts: Vec<String> = self
             .browser

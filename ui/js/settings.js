@@ -1,4 +1,5 @@
 import { api, pickFolder } from './api.js';
+import { t, setLanguage } from './i18n.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -82,14 +83,14 @@ function renderBrowsers(list) {
     const name = document.createElement('span');
     name.textContent = b.name;
     const st = document.createElement('span');
-    st.textContent = b.registered ? 'Connected' : 'Not registered';
+    st.textContent = t(b.registered ? 'Connected' : 'Not registered');
     st.className = b.registered ? 'ok' : 'muted';
     li.append(name, st);
     return li;
   }));
   if (!ul.children.length) {
     const li = document.createElement('li');
-    li.textContent = 'No supported browser profile found.';
+    li.textContent = t('No supported browser profile found.');
     ul.append(li);
   }
 }
@@ -125,6 +126,8 @@ export async function initSettings(info, d) {
   $$('.tabs [data-tab]').forEach((b) => { b.onclick = () => switchTab(b.dataset.tab); });
   $('[name="engine.proxy.mode"]').onchange = syncProxy;
   $('[name="theme"]').onchange = (e) => applyTheme(e.target.value);
+  $('[name="language"]').onchange = (e) => setLanguage(e.target.value);
+  $('#btn-changelog').onclick = () => deps.showChangelog();
   $('#set-browse').onclick = async () => {
     const input = $('[name="engine.download_dir"]');
     const dir = await pickFolder(input.value);
@@ -145,17 +148,21 @@ export async function initSettings(info, d) {
     try {
       current = await api.saveSettings(readForm());
       applyTheme(current.theme);
+      setLanguage(current.language);
       $('#dlg-settings').close();
-      deps.toast('Settings saved', 'success');
+      deps.toast(t('Settings saved'), 'success');
     } catch (ex) {
       err.textContent = String(ex);
       err.hidden = false;
     }
   });
-  $('#dlg-settings').addEventListener('close', () => applyTheme(current.theme));
+  $('#dlg-settings').addEventListener('close', () => {
+    applyTheme(current.theme);
+    setLanguage(current.language);
+  });
 
   $('#btn-register').onclick = async () => {
-    try { renderBrowsers(await api.registerBrowsers()); deps.toast('Browsers registered', 'success'); }
+    try { renderBrowsers(await api.registerBrowsers()); deps.toast(t('Browsers registered'), 'success'); }
     catch (e) { deps.toast(String(e), 'error'); }
   };
   $('#btn-unregister').onclick = async () => {
@@ -164,17 +171,18 @@ export async function initSettings(info, d) {
   $('#btn-ext-folder').onclick = () => api.openExtensionDir().catch((e) => deps.toast(String(e), 'error'));
   $('#btn-check-update').onclick = async () => {
     const st = $('#update-status');
-    st.textContent = 'Checking…';
+    st.textContent = t('Checking…');
     const found = await deps.checkForUpdates(false);
-    st.textContent = found ? 'Update available' : '';
+    st.textContent = found ? t('Update available') : '';
   };
   $('#btn-reset').onclick = async () => {
-    const ok = await window.__TAURI__.dialog.ask('Reset all settings to their defaults?', { title: 'iNetFast', kind: 'warning' });
+    const ok = await window.__TAURI__.dialog.ask(t('Reset all settings to their defaults?'), { title: 'iNetFast', kind: 'warning' });
     if (!ok) return;
     current = await api.resetSettings();
     fillForm(current);
     applyTheme(current.theme);
-    deps.toast('Settings reset', 'success');
+    setLanguage(current.language);
+    deps.toast(t('Settings reset'), 'success');
   };
   return current;
 }

@@ -148,7 +148,11 @@ pub fn save_settings(app: AppHandle, state: State<'_, AppState>, settings: AppSe
     let _ = if s.autostart { autolaunch.enable() } else { autolaunch.disable() };
     // Keep the browser allow-list in sync with settings.
     let _ = integration::register(&s);
+    let language_changed = state.settings().language != s.language;
     state.set_settings(s.clone());
+    if language_changed {
+        crate::tray::refresh_menu(&app);
+    }
     let _ = app.emit("settings-changed", &s);
     Ok(s)
 }
@@ -259,6 +263,36 @@ pub fn extension_status(state: State<'_, AppState>) -> crate::extension_status::
 #[tauri::command]
 pub fn open_firefox_addon(app: AppHandle) -> CmdResult<()> {
     app.opener().open_url(crate::paths::FIREFOX_ADDON_URL, None::<&str>).map_err(err)
+}
+
+#[tauri::command]
+pub fn changelog(state: State<'_, AppState>) -> String {
+    crate::changelog::full(&state.settings().language)
+}
+
+#[derive(Serialize)]
+pub struct WhatsNew {
+    version: &'static str,
+    notes: String,
+}
+
+/// Notes for this version when it runs for the first time after an update (None on a fresh install).
+#[tauri::command]
+pub fn whats_new(state: State<'_, AppState>) -> Option<WhatsNew> {
+    let version = env!("CARGO_PKG_VERSION");
+    let mut s = state.settings();
+    if s.last_run_version == version {
+        return None;
+    }
+    let updated = !s.last_run_version.is_empty() || s.onboarding_done;
+    s.last_run_version = version.to_string();
+    let _ = s.save();
+    let lang = s.language.clone();
+    state.set_settings(s);
+    if !updated {
+        return None;
+    }
+    crate::changelog::for_version(&lang, version).map(|notes| WhatsNew { version, notes })
 }
 
 #[tauri::command]

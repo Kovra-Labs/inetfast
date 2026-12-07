@@ -1,5 +1,6 @@
 // First-run guide: install/check the extension in every detected browser.
 import { api, listen } from './api.js';
+import { t, translateTree } from './i18n.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -27,13 +28,14 @@ function browsersToShow(list) {
 function item(b) {
   const firefox = FIREFOX.has(b.name);
   const li = $(firefox ? '#tpl-onb-firefox' : '#tpl-onb-chromium').content.firstElementChild.cloneNode(true);
+  translateTree(li);
   li.dataset.family = firefox ? 'firefox' : 'chromium';
   $('.onb-name', li).textContent = b.name;
   if (!firefox) {
     const url = b.generic ? 'chrome://extensions' : CHROMIUM_URL[b.name] || 'chrome://extensions';
     $('.onb-url', li).textContent = url;
     $('[data-copy-url]', li).onclick = () => copy(url);
-    $('.onb-dir', li).textContent = info.extensionDir || 'Extension folder not found';
+    $('.onb-dir', li).textContent = info.extensionDir || t('Extension folder not found');
     $('[data-open-dir]', li).onclick = () => api.openExtensionDir().catch((e) => deps.toast(String(e), 'error'));
     $('[data-copy-dir]', li).onclick = () => copy(info.extensionDir || '');
   } else {
@@ -43,15 +45,15 @@ function item(b) {
 }
 
 async function copy(text) {
-  try { await navigator.clipboard.writeText(text); deps.toast('Copied', 'success'); }
-  catch { deps.toast('Could not copy', 'error'); }
+  try { await navigator.clipboard.writeText(text); deps.toast(t('Copied'), 'success'); }
+  catch { deps.toast(t('Could not copy'), 'error'); }
 }
 
 function applyStatus(seen) {
   for (const li of document.querySelectorAll('#onb-list .onb-item')) {
     const ok = !!seen?.[li.dataset.family];
     const st = $('.onb-status', li);
-    st.textContent = ok ? 'Extension connected' : 'Not detected yet';
+    st.textContent = t(ok ? 'Extension connected' : 'Not detected yet');
     st.classList.toggle('ok', ok);
   }
 }

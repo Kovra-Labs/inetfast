@@ -130,7 +130,7 @@ async fn handle(app: &AppHandle, msg: Value) -> Value {
                 match state.manager.add(req) {
                     Ok(rec) => {
                         let _ = app.emit("external-added", &rec.file_name);
-                        crate::notify(app, "Download started", &rec.file_name);
+                        crate::notify(app, crate::i18n::Key::DownloadStarted, &rec.file_name);
                         json!({ "ok": true, "queued": true })
                     }
                     Err(e) => json!({ "ok": false, "error": e.to_string() }),

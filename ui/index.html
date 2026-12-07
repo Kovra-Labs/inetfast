@@ -71,20 +71,20 @@
     <aside class="sidebar" aria-label="Filters">
       <p class="side-title">Status</p>
       <ul id="filters-status">
-        <li><button data-filter="all" class="active"><svg><use href="#i-all"/></svg>All<span class="count" data-count="all"></span></button></li>
-        <li><button data-filter="active"><svg><use href="#i-down"/></svg>Downloading<span class="count" data-count="active"></span></button></li>
-        <li><button data-filter="unfinished"><svg><use href="#i-clock"/></svg>Unfinished<span class="count" data-count="unfinished"></span></button></li>
-        <li><button data-filter="completed"><svg><use href="#i-check"/></svg>Completed<span class="count" data-count="completed"></span></button></li>
+        <li><button data-filter="all" class="active"><svg><use href="#i-all"/></svg><span class="label">All</span><span class="count" data-count="all"></span></button></li>
+        <li><button data-filter="active"><svg><use href="#i-down"/></svg><span class="label">Downloading</span><span class="count" data-count="active"></span></button></li>
+        <li><button data-filter="unfinished"><svg><use href="#i-clock"/></svg><span class="label">Unfinished</span><span class="count" data-count="unfinished"></span></button></li>
+        <li><button data-filter="completed"><svg><use href="#i-check"/></svg><span class="label">Completed</span><span class="count" data-count="completed"></span></button></li>
       </ul>
       <p class="side-title">Categories</p>
       <ul id="filters-category">
-        <li><button data-filter="cat:Video"><svg><use href="#i-video"/></svg>Video<span class="count" data-count="cat:Video"></span></button></li>
-        <li><button data-filter="cat:Music"><svg><use href="#i-music"/></svg>Music<span class="count" data-count="cat:Music"></span></button></li>
-        <li><button data-filter="cat:Documents"><svg><use href="#i-doc"/></svg>Documents<span class="count" data-count="cat:Documents"></span></button></li>
-        <li><button data-filter="cat:Compressed"><svg><use href="#i-zip"/></svg>Compressed<span class="count" data-count="cat:Compressed"></span></button></li>
-        <li><button data-filter="cat:Programs"><svg><use href="#i-app"/></svg>Programs<span class="count" data-count="cat:Programs"></span></button></li>
-        <li><button data-filter="cat:Images"><svg><use href="#i-image"/></svg>Images<span class="count" data-count="cat:Images"></span></button></li>
-        <li><button data-filter="cat:Other"><svg><use href="#i-file"/></svg>Other<span class="count" data-count="cat:Other"></span></button></li>
+        <li><button data-filter="cat:Video"><svg><use href="#i-video"/></svg><span class="label">Video</span><span class="count" data-count="cat:Video"></span></button></li>
+        <li><button data-filter="cat:Music"><svg><use href="#i-music"/></svg><span class="label">Music</span><span class="count" data-count="cat:Music"></span></button></li>
+        <li><button data-filter="cat:Documents"><svg><use href="#i-doc"/></svg><span class="label">Documents</span><span class="count" data-count="cat:Documents"></span></button></li>
+        <li><button data-filter="cat:Compressed"><svg><use href="#i-zip"/></svg><span class="label">Compressed</span><span class="count" data-count="cat:Compressed"></span></button></li>
+        <li><button data-filter="cat:Programs"><svg><use href="#i-app"/></svg><span class="label">Programs</span><span class="count" data-count="cat:Programs"></span></button></li>
+        <li><button data-filter="cat:Images"><svg><use href="#i-image"/></svg><span class="label">Images</span><span class="count" data-count="cat:Images"></span></button></li>
+        <li><button data-filter="cat:Other"><svg><use href="#i-file"/></svg><span class="label">Other</span><span class="count" data-count="cat:Other"></span></button></li>
       </ul>
     </aside>
 
@@ -107,7 +107,7 @@
         <div class="empty" id="empty" hidden>
           <img src="assets/logo.webp" alt="" width="72" height="72" loading="lazy">
           <h2>No downloads yet</h2>
-          <p>Click <strong>Add URL</strong>, paste a link (Ctrl+V), or download from your browser with the iNetFast extension.</p>
+          <p data-i18n-html>Click <strong>Add URL</strong>, paste a link (Ctrl+V), or download from your browser with the iNetFast extension.</p>
         </div>
       </div>
     </main>
@@ -189,7 +189,8 @@
       <header class="modal-head"><h2 id="upd-title">Update available</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></header>
       <div class="modal-body">
         <p id="upd-text"></p>
-        <pre class="notes" id="upd-notes" hidden></pre>
+        <h3 class="notes-title" id="upd-notes-title" hidden>What's new</h3>
+        <div class="notes md" id="upd-notes" hidden></div>
         <div class="bar big" id="upd-bar" hidden><i></i></div>
       </div>
       <footer class="modal-foot">
@@ -217,6 +218,9 @@
             <h3>Appearance</h3>
             <label class="field small"><span>Theme</span>
               <select name="theme"><option value="system">Follow system</option><option value="light">Light</option><option value="dark">Dark</option></select>
+            </label>
+            <label class="field small"><span>Language</span>
+              <select name="language"><option value="en">English</option><option value="id">Bahasa Indonesia</option></select>
             </label>
             <h3>Behaviour</h3>
             <label class="check"><input type="checkbox" name="autostart"> Start iNetFast when I log in</label>
@@ -276,15 +280,11 @@
               <button type="button" class="btn" id="btn-ext-folder"><svg><use href="#i-folder"/></svg><span>Extension folder</span></button>
               <button type="button" class="btn" id="btn-setup-guide">Browser setup guide</button>
             </div>
-            <ol class="help">
-              <li>Click <strong>Register with browsers</strong> (done automatically on start).</li>
-              <li>Chrome/Edge/Brave: open <code>chrome://extensions</code>, enable Developer mode, then <em>Load unpacked</em> and select the extension folder.</li>
-              <li>Firefox: open <code>about:debugging#/runtime/this-firefox</code> → <em>Load Temporary Add-on</em> → pick <code>manifest.json</code> (or install the signed .xpi from Releases).</li>
-            </ol>
+            <p class="help" data-i18n-html>Step-by-step instructions for each browser are in the <strong>Browser setup guide</strong>.</p>
           </section>
 
           <section class="pane" data-pane="updates" role="tabpanel">
-            <label class="check"><input type="checkbox" name="auto_check_updates"> Check for updates on start</label>
+            <label class="check"><input type="checkbox" name="auto_check_updates"> Check for updates automatically (at start-up and every 6 hours)</label>
             <div class="row">
               <button type="button" class="btn primary" id="btn-check-update">Check now</button>
               <span class="muted" id="update-status"></span>
@@ -300,7 +300,10 @@
                 <p class="muted">Settings folder: <code id="about-config"></code></p>
               </div>
             </div>
-            <button type="button" class="btn" id="btn-reset">Reset all settings</button>
+            <div class="row">
+              <button type="button" class="btn" id="btn-changelog">What's new</button>
+              <button type="button" class="btn" id="btn-reset">Reset all settings</button>
+            </div>
           </section>
         </div>
       </div>
@@ -319,7 +322,7 @@
       <div class="modal-body">
         <div class="callout warn" role="note">
           <svg><use href="#i-warn"/></svg>
-          <p><strong>Check the extension in every browser you use.</strong> iNetFast can only take over downloads in a browser that has the iNetFast extension installed and switched on. A browser without it keeps downloading files by itself.</p>
+          <p data-i18n-html><strong>Check the extension in every browser you use.</strong> iNetFast can only take over downloads in a browser that has the iNetFast extension installed and switched on. A browser without it keeps downloading files by itself.</p>
         </div>
         <ul class="onb-list" id="onb-list"></ul>
         <label class="check"><input type="checkbox" id="onb-clipboard"> No extension? Watch the clipboard: copying a download link opens the add dialog.</label>
@@ -335,11 +338,11 @@
     <li class="onb-item">
       <div class="onb-head"><strong class="onb-name"></strong><span class="onb-status"></span></div>
       <ol class="steps">
-        <li>Open <code class="onb-url"></code> in the address bar <button type="button" class="link-btn" data-copy-url><svg><use href="#i-copy"/></svg>Copy</button></li>
-        <li>Turn on <strong>Developer mode</strong> (switch at the top right; in Opera it is at the top).</li>
-        <li>Click <strong>Load unpacked</strong> and select this folder: <code class="onb-dir"></code>
+        <li><span data-i18n-html>Open <code class="onb-url"></code> in the address bar</span> <button type="button" class="link-btn" data-copy-url><svg><use href="#i-copy"/></svg>Copy</button></li>
+        <li data-i18n-html>Turn on <strong>Developer mode</strong> (switch at the top right; in Edge it is in the left sidebar; in Opera it is at the top).</li>
+        <li><span data-i18n-html>Click <strong>Load unpacked</strong> and select this folder:</span> <code class="onb-dir"></code>
           <span class="onb-actions"><button type="button" class="link-btn" data-open-dir><svg><use href="#i-folder"/></svg>Open folder</button><button type="button" class="link-btn" data-copy-dir><svg><use href="#i-copy"/></svg>Copy path</button></span></li>
-        <li>Make sure <strong>iNetFast Integration</strong> is switched on, then download any file to test it.</li>
+        <li data-i18n-html>Make sure <strong>iNetFast Integration</strong> is switched on, then download any file to test it.</li>
       </ol>
       <p class="muted small">Keep the folder where it is: the browser loads the extension from it every time it starts.</p>
     </li>
@@ -348,12 +351,25 @@
     <li class="onb-item">
       <div class="onb-head"><strong class="onb-name"></strong><span class="onb-status"></span></div>
       <ol class="steps">
-        <li>Open the iNetFast page on Firefox Add-ons <button type="button" class="link-btn" data-open-amo><svg><use href="#i-link"/></svg>Open Firefox Add-ons</button></li>
-        <li>Click <strong>Add to Firefox</strong>, then <strong>Add</strong> to confirm.</li>
+        <li><span>Open the iNetFast page on Firefox Add-ons</span> <button type="button" class="link-btn" data-open-amo><svg><use href="#i-link"/></svg>Open Firefox Add-ons</button></li>
+        <li data-i18n-html>Click <strong>Add to Firefox</strong>, then <strong>Add</strong> to confirm.</li>
         <li>Download any file to test it.</li>
       </ol>
     </li>
   </template>
+
+  <!-- Changelog / What's new -->
+  <dialog id="dlg-changelog" class="modal" aria-labelledby="cl-title">
+    <form method="dialog">
+      <header class="modal-head"><h2 id="cl-title"></h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></header>
+      <div class="modal-body">
+        <div class="notes md tall" id="cl-text"></div>
+      </div>
+      <footer class="modal-foot">
+        <button type="submit" class="btn primary" autofocus>OK</button>
+      </footer>
+    </form>
+  </dialog>
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
 </body>

@@ -33,6 +33,8 @@ export const api = {
   extensionStatus: () => invoke('extension_status'),
   openFirefoxAddon: () => invoke('open_firefox_addon'),
   finishOnboarding: () => invoke('finish_onboarding'),
+  changelog: () => invoke('changelog'),
+  whatsNew: () => invoke('whats_new'),
   checkUpdate: () => invoke('check_update'),
   installUpdate: () => invoke('install_update'),
 };

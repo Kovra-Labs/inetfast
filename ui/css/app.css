@@ -153,7 +153,7 @@ table.downloads { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .c-size { width: 100px; }
 .c-progress { width: auto; }
 .c-speed { width: 96px; }
-.c-eta { width: 90px; }
+.c-eta { width: 104px; }
 .c-status { width: 132px; }
 .c-date { width: 150px; }
 .downloads td {
@@ -295,3 +295,10 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--b
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+.notes-title { font-size: 13px; margin: 6px 0 -4px; color: var(--muted); }
+.notes.tall { max-height: 60vh; }
+.notes.md { white-space: normal; user-select: text; font-family: inherit; font-size: 13px; line-height: 1.5; }
+.notes.md h4 { margin: 10px 0 4px; font-size: 13px; }
+.notes.md h4:first-child { margin-top: 0; }
+.notes.md ul { margin: 0 0 6px; padding-left: 20px; }
+.notes.md p { margin: 4px 0; }

@@ -2,6 +2,7 @@ import { api, listen, pickFolder } from './api.js';
 import * as fmt from './format.js';
 import { initSettings, openSettings, getSettings, saveSettings, applyTheme, toggleTheme } from './settings.js';
 import { initOnboarding } from './onboarding.js';
+import { t, setLanguage } from './i18n.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -28,7 +29,7 @@ export function toast(msg, kind = '') {
   setTimeout(() => el.remove(), kind === 'error' ? 6000 : 3500);
 }
 
-const errMsg = (e) => (typeof e === 'string' ? e : e?.message || 'Something went wrong');
+const errMsg = (e) => (typeof e === 'string' ? e : e?.message || t('Something went wrong'));
 
 async function run(fn) {
   try { return await fn(); } catch (e) { toast(errMsg(e), 'error'); return undefined; }
@@ -91,7 +92,7 @@ function updateRow(tr, r) {
     nameCell.dataset.icon = iconId;
   }
   nameCell.lastChild.textContent = r.file_name;
-  cells[0].title = `${r.file_name}\n${r.url}${r.error ? `\n\nError: ${r.error}` : ''}`;
+  cells[0].title = `${r.file_name}\n${r.url}${r.error ? `\n\n${t('Error: {error}', { error: r.error })}` : ''}`;
   cells[1].textContent = fmt.bytes(r.total_size);
 
   const bar = cells[2].querySelector('.bar');
@@ -103,11 +104,11 @@ function updateRow(tr, r) {
 
   const running = r.status === 'downloading';
   cells[3].textContent = running ? fmt.speed(live.speed) : '';
-  cells[3].title = running && live.connections ? `${live.connections} connection(s)` : '';
+  cells[3].title = running && live.connections ? t('{n} connection(s)', { n: live.connections }) : '';
   cells[4].textContent = running ? fmt.eta(live.eta) : '';
   const st = cells[5].firstChild;
   st.className = `status ${r.status}`;
-  st.textContent = fmt.STATUS_LABEL[r.status] || r.status;
+  st.textContent = t(fmt.STATUS_LABEL[r.status] || r.status);
   cells[6].textContent = fmt.date(r.completed_at || r.created_at);
   tr.classList.toggle('selected', state.selected.has(r.id));
 }
@@ -163,7 +164,7 @@ function updateStatusbar() {
     if (state.items.get(id)?.status === 'downloading') { total += l.speed || 0; active++; }
   }
   $('#sb-speed').textContent = `↓ ${fmt.speed(total) || '0 B/s'}`;
-  $('#sb-active').textContent = `${active} active`;
+  $('#sb-active').textContent = t('{n} active', { n: active });
 }
 
 // ---------- selection & context menu ----------
@@ -214,7 +215,7 @@ async function copyText(text) {
     const ta = Object.assign(document.createElement('textarea'), { value: text });
     document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
   }
-  toast('URL copied');
+  toast(t('URL copied'));
 }
 
 async function doAction(act) {
@@ -237,7 +238,9 @@ async function doAction(act) {
 function openDelete(withFile = false) {
   const n = state.selected.size;
   if (!n) return;
-  $('#del-text').textContent = n === 1 ? `Delete "${selectedRecords()[0].file_name}" from the list?` : `Delete ${n} downloads from the list?`;
+  $('#del-text').textContent = n === 1
+    ? t('Delete "{name}" from the list?', { name: selectedRecords()[0].file_name })
+    : t('Delete {n} downloads from the list?', { n });
   $('#del-file').checked = withFile;
   $('#dlg-delete').showModal();
 }
@@ -273,14 +276,14 @@ async function probe(knownSize) {
   if (urls.length !== 1 || !/^https?:\/\//i.test(urls[0])) { box.hidden = true; return; }
   const seq = ++probeSeq;
   box.hidden = false;
-  box.textContent = knownSize ? `Size: ${fmt.bytes(knownSize)} — checking server…` : 'Checking server…';
+  box.textContent = knownSize ? t('Size: {size} — checking server…', { size: fmt.bytes(knownSize) }) : t('Checking server…');
   try {
     const info = await api.probe(urls[0], pendingId);
     if (seq !== probeSeq) return;
-    box.textContent = `${info.file_name || 'Unknown name'} · ${fmt.bytes(info.total_size)} · ${info.resumable ? 'Resume supported, multi-connection' : 'No resume support (single connection)'}`;
+    box.textContent = `${info.file_name || t('Unknown name')} · ${fmt.bytes(info.total_size)} · ${t(info.resumable ? 'Resume supported, multi-connection' : 'No resume support (single connection)')}`;
     if (!$('#add-name').value && info.file_name) $('#add-name').placeholder = info.file_name;
   } catch (e) {
-    if (seq === probeSeq) box.textContent = `Could not reach server: ${errMsg(e)}`;
+    if (seq === probeSeq) box.textContent = t('Could not reach server: {error}', { error: errMsg(e) });
   }
 }
 
@@ -290,7 +293,7 @@ async function submitAdd(e) {
   const err = $('#add-error');
   const bad = urls.find((u) => !/^https?:\/\/\S+$/i.test(u));
   if (!urls.length || bad) {
-    err.textContent = bad ? `Not a valid http(s) URL: ${bad}` : 'Enter at least one URL.';
+    err.textContent = bad ? t('Not a valid http(s) URL: {url}', { url: bad }) : t('Enter at least one URL.');
     err.hidden = false;
     return;
   }
@@ -314,16 +317,40 @@ async function submitAdd(e) {
 }
 
 // ---------- updates ----------
+// Release notes hold English first, then Indonesian after this marker.
+const ID_MARKER = '<!-- lang:id -->';
+function localNotes(notes) {
+  if (!notes) return '';
+  const [en, id] = notes.split(ID_MARKER);
+  return (getSettings()?.language === 'id' && id ? id : en).trim();
+}
+
+function showUpdate(u) {
+  if ($('#dlg-update').open) return;
+  const notes = localNotes(u.notes);
+  $('#upd-text').textContent = t('iNetFast {version} is available (you have {current}).', { version: u.version, current: u.current });
+  fmt.renderNotes($('#upd-notes'), notes);
+  $('#upd-notes').hidden = $('#upd-notes-title').hidden = !notes;
+  $('#upd-bar').hidden = true;
+  $('#upd-install').disabled = false;
+  $('#dlg-update').showModal();
+}
+
+function showNotes(title, text) {
+  $('#cl-title').textContent = title;
+  fmt.renderNotes($('#cl-text'), text);
+  $('#dlg-changelog').showModal();
+}
+
+export async function showChangelog() {
+  try { showNotes(t('Changelog'), await api.changelog()); } catch (e) { toast(errMsg(e), 'error'); }
+}
+
 export async function checkForUpdates(silent) {
   try {
     const u = await api.checkUpdate();
-    if (!u) { if (!silent) toast('You have the latest version.', 'success'); return false; }
-    $('#upd-text').textContent = `iNetFast ${u.version} is available (you have ${u.current}).`;
-    $('#upd-notes').textContent = u.notes || '';
-    $('#upd-notes').hidden = !u.notes;
-    $('#upd-bar').hidden = true;
-    $('#upd-install').disabled = false;
-    $('#dlg-update').showModal();
+    if (!u) { if (!silent) toast(t('You have the latest version.'), 'success'); return false; }
+    showUpdate(u);
     return true;
   } catch (e) {
     if (!silent) toast(errMsg(e), 'error');
@@ -471,7 +498,8 @@ async function bindBackend() {
     if (p.source === 'clipboard' && $('dialog[open]')) return;
     openAdd({ url: p.url, filename: p.filename, pending: p.pendingId, size: p.fileSize });
   });
-  await listen('external-added', (name) => toast(`Downloading from browser: ${name}`, 'success'));
+  await listen('external-added', (name) => toast(t('Downloading from browser: {name}', { name }), 'success'));
+  await listen('update-available', showUpdate);
   await listen('update-progress', ({ received, total }) => {
     const i = $('#upd-bar i');
     i.style.width = total ? `${Math.min(100, (received / total) * 100)}%` : '50%';
@@ -482,13 +510,16 @@ async function bindBackend() {
 async function main() {
   bindUi();
   await bindBackend();
-  const [list, info] = await Promise.all([api.list(), api.appInfo()]);
+  const [list, info, initial] = await Promise.all([api.list(), api.appInfo(), api.getSettings()]);
+  setLanguage(initial.language);
   list.forEach((r) => state.items.set(r.id, r));
   $('#sb-version').textContent = `v${info.version}`;
   render();
-  const settings = await initSettings(info, { toast, checkForUpdates });
+  await initSettings(info, { toast, checkForUpdates, showChangelog });
+  // Updates are checked by the app in the background ("update-available").
+  const news = await api.whatsNew().catch(() => null);
+  if (news) showNotes(t("What's new in iNetFast {version}", { version: news.version }), news.notes);
   await initOnboarding(info, { toast, getSettings, saveSettings });
-  if (settings.auto_check_updates) setTimeout(() => checkForUpdates(true), 4000);
 }
 
 main().catch((e) => toast(errMsg(e), 'error'));

@@ -23,6 +23,37 @@ export function eta(sec) {
 const dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' });
 export const date = (ms) => (ms ? dateFmt.format(new Date(ms)) : '');
 
+/**
+ * Render a small Markdown subset (headings, bullets, **bold**) as DOM nodes.
+ * Text only goes through textContent, so notes from the network cannot inject markup.
+ */
+export function renderNotes(el, md) {
+  el.replaceChildren();
+  let list = null;
+  const inline = (parent, text) => {
+    text.split(/(\*\*[^*]+\*\*)/).forEach((part) => {
+      if (!part) return;
+      const bold = /^\*\*(.+)\*\*$/.exec(part);
+      parent.append(bold ? Object.assign(document.createElement('strong'), { textContent: bold[1] }) : part);
+    });
+    return parent;
+  };
+  for (const raw of (md || '').split('\n')) {
+    const line = raw.trim();
+    if (line.startsWith('<!--')) continue;
+    const bullet = /^[-*]\s+(.*)/.exec(line);
+    if (bullet) {
+      list ??= el.appendChild(document.createElement('ul'));
+      list.append(inline(document.createElement('li'), bullet[1]));
+      continue;
+    }
+    list = null;
+    if (!line) continue;
+    const head = /^#{1,6}\s+(.*)/.exec(line);
+    el.append(inline(document.createElement(head ? 'h4' : 'p'), head ? head[1] : line));
+  }
+}
+
 export const STATUS_LABEL = {
   queued: 'Queued', connecting: 'Connecting', downloading: 'Downloading',
   paused: 'Paused', completed: 'Completed', failed: 'Failed',

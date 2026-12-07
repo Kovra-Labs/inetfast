@@ -1,8 +1,15 @@
 //! In-app updates from GitHub Releases (signed with the Tauri updater key).
 
+use crate::i18n::{tr, Key};
+use crate::state::AppState;
 use serde::Serialize;
-use tauri::{AppHandle, Emitter};
+use std::time::Duration;
+use tauri::{AppHandle, Emitter, Manager};
+use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_updater::UpdaterExt;
+
+const FIRST_CHECK: Duration = Duration::from_secs(10);
+const CHECK_EVERY: Duration = Duration::from_secs(6 * 60 * 60);
 
 #[derive(Serialize, Clone)]
 pub struct UpdateInfo {
@@ -26,6 +33,35 @@ pub async fn check_update(app: AppHandle) -> Result<Option<UpdateInfo>, String> 
         notes: u.body.clone(),
         date: u.date.map(|d| d.to_string()),
     }))
+}
+
+/// Check at start-up and every few hours; announce each new version once.
+pub fn start_auto_check(app: AppHandle) {
+    tauri::async_runtime::spawn(async move {
+        let mut announced: Option<String> = None;
+        tokio::time::sleep(FIRST_CHECK).await;
+        loop {
+            let settings = app.state::<AppState>().settings();
+            if settings.auto_check_updates {
+                if let Ok(Some(info)) = check_update(app.clone()).await {
+                    if announced.as_deref() != Some(info.version.as_str()) {
+                        announced = Some(info.version.clone());
+                        let _ = app.emit("update-available", &info);
+                        if settings.notify_on_complete {
+                            let body = tr(&settings.language, Key::UpdateReady).replace("{}", &info.version);
+                            let _ = app
+                                .notification()
+                                .builder()
+                                .title(tr(&settings.language, Key::UpdateAvailable))
+                                .body(body)
+                                .show();
+                        }
+                    }
+                }
+            }
+            tokio::time::sleep(CHECK_EVERY).await;
+        }
+    });
 }
 
 #[tauri::command]
