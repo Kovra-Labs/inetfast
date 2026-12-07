@@ -1,0 +1,63 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "iNetFast",
+  "mainBinaryName": "inetfast",
+  "identifier": "com.inetfast.desktop",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "iNetFast",
+        "width": 1120,
+        "height": 700,
+        "minWidth": 780,
+        "minHeight": 480,
+        "center": true,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: asset:; style-src 'self'; script-src 'self'; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi", "deb", "rpm", "appimage"],
+    "createUpdaterArtifacts": true,
+    "publisher": "iNetFast Contributors",
+    "copyright": "Copyright (c) 2026 iNetFast Contributors. MIT License.",
+    "category": "Utility",
+    "shortDescription": "Fast, open source download manager",
+    "longDescription": "iNetFast is a free and open source download manager with multi-connection downloads, pause/resume and browser integration.",
+    "license": "MIT",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../extension/": "extension/"
+    },
+    "linux": {
+      "deb": { "section": "net" }
+    },
+    "windows": {
+      "nsis": { "installMode": "currentUser" }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEVFOEREODBFRDlGNDJEMDgKUldRSUxmVFpEdGlON210dlZRYkdycnpWeDhjV21PUDdDZzE1TC9KY1Z6aHVVYS84aXJLaXVtRkkK",
+      "endpoints": [
+        "https://github.com/__GITHUB_REPOSITORY__/releases/latest/download/latest.json"
+      ],
+      "windows": { "installMode": "passive" }
+    }
+  }
+}

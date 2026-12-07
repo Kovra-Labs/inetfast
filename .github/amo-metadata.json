@@ -1,0 +1,23 @@
+{
+  "slug": "inetfast-integration",
+  "categories": {
+    "firefox": [
+      "download-management"
+    ]
+  },
+  "summary": {
+    "en-US": "Send your Firefox downloads to iNetFast, the fast, free and open source download manager with multi-connection downloads and resume."
+  },
+  "description": {
+    "en-US": "iNetFast Integration hands downloads from Firefox to the iNetFast desktop app (Linux and Windows), which downloads them with up to 32 connections, pause/resume and automatic retries.\n\nRequires the iNetFast desktop app: https://github.com/Kovra-Labs/inetfast/releases\n\nWhat it does:\n- Takes over downloads of the file types you choose in iNetFast settings.\n- Adds a \"Download with iNetFast\" item to the right-click menu.\n- Passes the cookies, referrer and user agent of the download to the app on your computer, so downloads that need a login keep working.\n\nPrivacy: the extension only talks to the iNetFast app on your own computer through native messaging. Nothing is sent to the developer or any other server."
+  },
+  "homepage": {
+    "en-US": "https://github.com/Kovra-Labs/inetfast"
+  },
+  "support_url": {
+    "en-US": "https://github.com/Kovra-Labs/inetfast/issues"
+  },
+  "version": {
+    "license": "MIT"
+  }
+}

@@ -1,0 +1,13 @@
+:root { color-scheme: light dark; --brand: #0470cc; }
+@media (prefers-color-scheme: dark) { :root { --brand: #2a9bff; } }
+body { width: 250px; margin: 0; padding: 14px; font: 14px/1.4 system-ui, sans-serif; }
+header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+h1 { font-size: 16px; margin: 0; }
+.status { margin: 0 0 10px; font-weight: 600; }
+.status.ok { color: #15803d; }
+.status.bad { color: #c62828; }
+.switch { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; cursor: pointer; }
+.switch input { accent-color: var(--brand); width: 16px; height: 16px; }
+button { width: 100%; padding: 8px; border: 0; border-radius: 8px; background: #0470cc; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover { background: #0363b9; }
+.help { font-size: 12px; opacity: 0.8; margin: 10px 0 0; }

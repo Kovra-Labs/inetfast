@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "iNetFast Integration",
+  "version": "0.1.0",
+  "description": "Send browser downloads to the iNetFast download manager.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsgm3buEV7DOROYAoytJ9j2psSQjCJ+JZB6z5j4qAT3TOBawlBQ7N0pLJBtUvFWCOxzVgdwWMyZkG1i7ftqM9m7/OKIbyrVAawKdKveeRMTIKJy1G+V/+VPb8RQ6nAnzNXAuAkL4LGfTAIPVH1mJDnqX9T1eA5gN1QFtJ6FunuMucd0JDNApZsg01rEO0wIExf3OBr87WcMcwn9WjzK3GuLRNV9LVjaF5ah/qNzW2CNNMXanNq/AlmZ2HlYI4Hr9nMHGXDyLE8Np0lOqAFQagq2SnTqB2vs3QWGlV9151nAur78CZmzEB4snoOxnF3hXpBaKKmWE/tDjAPsBPZF7MoQIDAQAB",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "permissions": ["downloads", "nativeMessaging", "contextMenus", "cookies", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
+  },
+  "action": {
+    "default_title": "iNetFast",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "inetfast@inetfast.app",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  }
+}

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iNetFast — Download Manager</title>
+  <meta name="description" content="iNetFast, a fast open source download manager with multi-connection downloads and browser integration.">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme-boot.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="sprite" aria-hidden="true">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-broom" viewBox="0 0 24 24"><path d="M4 20l7-7M14 4l6 6-7 7-6-6zM9 9l6 6"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-all" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h6"/></symbol>
+    <symbol id="i-zip" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v2M12 7v2M12 11v2M10 15h4v3h-4z"/></symbol>
+    <symbol id="i-app" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  </svg>
+
+  <div class="app">
+    <header class="toolbar">
+      <div class="brand">
+        <img src="assets/logo.webp" alt="iNetFast logo" width="34" height="34">
+        <h1>iNetFast</h1>
+      </div>
+      <nav class="actions" aria-label="Download actions">
+        <button class="btn primary" id="btn-add" title="Add URL (Ctrl+N)"><svg><use href="#i-plus"/></svg><span>Add URL</span></button>
+        <span class="divider"></span>
+        <button class="btn" id="btn-resume" data-needs-selection title="Resume"><svg><use href="#i-play"/></svg><span>Resume</span></button>
+        <button class="btn" id="btn-pause" data-needs-selection title="Pause"><svg><use href="#i-pause"/></svg><span>Pause</span></button>
+        <button class="btn" id="btn-restart" data-needs-selection title="Restart"><svg><use href="#i-restart"/></svg><span>Restart</span></button>
+        <button class="btn" id="btn-delete" data-needs-selection title="Delete (Del)"><svg><use href="#i-trash"/></svg><span>Delete</span></button>
+        <span class="divider"></span>
+        <button class="btn" id="btn-resume-all" title="Resume all"><svg><use href="#i-play"/></svg><span>All</span></button>
+        <button class="btn" id="btn-pause-all" title="Pause all"><svg><use href="#i-pause"/></svg><span>All</span></button>
+        <button class="btn" id="btn-clear" title="Remove completed from list"><svg><use href="#i-broom"/></svg><span>Clear</span></button>
+      </nav>
+      <div class="right">
+        <label class="search">
+          <svg><use href="#i-search"/></svg>
+          <input id="search" type="search" placeholder="Search downloads" aria-label="Search downloads">
+        </label>
+        <button class="icon-btn" id="btn-theme" title="Toggle dark mode" aria-label="Toggle dark mode"><svg><use href="#i-moon"/></svg></button>
+        <button class="icon-btn" id="btn-settings" title="Settings" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
+      </div>
+    </header>
+
+    <aside class="sidebar" aria-label="Filters">
+      <p class="side-title">Status</p>
+      <ul id="filters-status">
+        <li><button data-filter="all" class="active"><svg><use href="#i-all"/></svg>All<span class="count" data-count="all"></span></button></li>
+        <li><button data-filter="active"><svg><use href="#i-down"/></svg>Downloading<span class="count" data-count="active"></span></button></li>
+        <li><button data-filter="unfinished"><svg><use href="#i-clock"/></svg>Unfinished<span class="count" data-count="unfinished"></span></button></li>
+        <li><button data-filter="completed"><svg><use href="#i-check"/></svg>Completed<span class="count" data-count="completed"></span></button></li>
+      </ul>
+      <p class="side-title">Categories</p>
+      <ul id="filters-category">
+        <li><button data-filter="cat:Video"><svg><use href="#i-video"/></svg>Video<span class="count" data-count="cat:Video"></span></button></li>
+        <li><button data-filter="cat:Music"><svg><use href="#i-music"/></svg>Music<span class="count" data-count="cat:Music"></span></button></li>
+        <li><button data-filter="cat:Documents"><svg><use href="#i-doc"/></svg>Documents<span class="count" data-count="cat:Documents"></span></button></li>
+        <li><button data-filter="cat:Compressed"><svg><use href="#i-zip"/></svg>Compressed<span class="count" data-count="cat:Compressed"></span></button></li>
+        <li><button data-filter="cat:Programs"><svg><use href="#i-app"/></svg>Programs<span class="count" data-count="cat:Programs"></span></button></li>
+        <li><button data-filter="cat:Images"><svg><use href="#i-image"/></svg>Images<span class="count" data-count="cat:Images"></span></button></li>
+        <li><button data-filter="cat:Other"><svg><use href="#i-file"/></svg>Other<span class="count" data-count="cat:Other"></span></button></li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <div class="table-wrap" id="table-wrap">
+        <table class="downloads" aria-label="Downloads">
+          <thead>
+            <tr>
+              <th class="c-name" data-sort="file_name">Name</th>
+              <th class="c-size" data-sort="total_size">Size</th>
+              <th class="c-progress" data-sort="progress">Progress</th>
+              <th class="c-speed">Speed</th>
+              <th class="c-eta">Time left</th>
+              <th class="c-status" data-sort="status">Status</th>
+              <th class="c-date" data-sort="created_at">Added</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="empty" hidden>
+          <img src="assets/logo.webp" alt="" width="72" height="72" loading="lazy">
+          <h2>No downloads yet</h2>
+          <p>Click <strong>Add URL</strong>, paste a link (Ctrl+V), or download from your browser with the iNetFast extension.</p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="statusbar">
+      <span id="sb-speed">↓ 0 B/s</span>
+      <span id="sb-active">0 active</span>
+      <span class="grow"></span>
+      <span id="sb-version"></span>
+    </footer>
+  </div>
+
+  <ul class="ctx-menu" id="ctx" role="menu" hidden>
+    <li><button data-act="open" role="menuitem">Open</button></li>
+    <li><button data-act="folder" role="menuitem">Show in folder</button></li>
+    <li class="sep"></li>
+    <li><button data-act="resume" role="menuitem">Resume</button></li>
+    <li><button data-act="pause" role="menuitem">Pause</button></li>
+    <li><button data-act="restart" role="menuitem">Restart</button></li>
+    <li><button data-act="copy" role="menuitem">Copy URL</button></li>
+    <li class="sep"></li>
+    <li><button data-act="remove" role="menuitem">Remove from list</button></li>
+    <li><button data-act="delete" role="menuitem" class="danger">Delete with file</button></li>
+  </ul>
+
+  <!-- Add download -->
+  <dialog id="dlg-add" class="modal" aria-labelledby="add-title">
+    <form method="dialog" id="form-add">
+      <header class="modal-head"><h2 id="add-title">Add download</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></header>
+      <div class="modal-body">
+        <label class="field"><span>URL(s) — one per line</span>
+          <textarea id="add-urls" rows="3" required spellcheck="false" placeholder="https://example.com/file.zip"></textarea>
+        </label>
+        <div class="probe" id="add-probe" hidden></div>
+        <label class="field" id="add-name-field"><span>File name (optional)</span>
+          <input id="add-name" type="text" spellcheck="false" autocomplete="off" placeholder="Detected automatically">
+        </label>
+        <div class="field"><span id="add-dir-label">Save to</span>
+          <div class="row">
+            <input id="add-dir" type="text" spellcheck="false" aria-labelledby="add-dir-label" placeholder="Default folder (by category)">
+            <button type="button" class="btn" id="add-browse"><svg><use href="#i-folder"/></svg><span>Browse</span></button>
+          </div>
+        </div>
+        <div class="row">
+          <label class="field small"><span>Connections</span>
+            <select id="add-conns">
+              <option value="0">Default</option><option>1</option><option>2</option><option>4</option><option>8</option><option>16</option><option>32</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="add-start" checked> Start immediately</label>
+        </div>
+        <p class="form-error" id="add-error" role="alert" hidden></p>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary" id="add-submit">Download</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Delete confirm -->
+  <dialog id="dlg-delete" class="modal narrow" aria-labelledby="del-title">
+    <form method="dialog">
+      <header class="modal-head"><h2 id="del-title">Delete downloads</h2></header>
+      <div class="modal-body">
+        <p id="del-text"></p>
+        <label class="check"><input type="checkbox" id="del-file"> Also delete downloaded files from disk</label>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn danger" id="del-confirm">Delete</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Update -->
+  <dialog id="dlg-update" class="modal narrow" aria-labelledby="upd-title">
+    <form method="dialog">
+      <header class="modal-head"><h2 id="upd-title">Update available</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></header>
+      <div class="modal-body">
+        <p id="upd-text"></p>
+        <pre class="notes" id="upd-notes" hidden></pre>
+        <div class="bar big" id="upd-bar" hidden><i></i></div>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" class="btn" data-close>Later</button>
+        <button type="button" class="btn primary" id="upd-install">Install &amp; restart</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Settings -->
+  <dialog id="dlg-settings" class="modal wide" aria-labelledby="set-title">
+    <form method="dialog" id="form-settings">
+      <header class="modal-head"><h2 id="set-title">Settings</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></header>
+      <div class="settings">
+        <nav class="tabs" role="tablist" aria-label="Settings sections">
+          <button type="button" role="tab" data-tab="general" class="active">General</button>
+          <button type="button" role="tab" data-tab="downloads">Downloads</button>
+          <button type="button" role="tab" data-tab="network">Connection</button>
+          <button type="button" role="tab" data-tab="browser">Browser</button>
+          <button type="button" role="tab" data-tab="updates">Updates</button>
+          <button type="button" role="tab" data-tab="about">About</button>
+        </nav>
+        <div class="panes">
+          <section class="pane active" data-pane="general" role="tabpanel">
+            <h3>Appearance</h3>
+            <label class="field small"><span>Theme</span>
+              <select name="theme"><option value="system">Follow system</option><option value="light">Light</option><option value="dark">Dark</option></select>
+            </label>
+            <h3>Behaviour</h3>
+            <label class="check"><input type="checkbox" name="autostart"> Start iNetFast when I log in</label>
+            <label class="check"><input type="checkbox" name="start_minimized"> Start minimized to tray</label>
+            <label class="check"><input type="checkbox" name="close_to_tray"> Closing the window keeps iNetFast running in the tray</label>
+            <label class="check"><input type="checkbox" name="notify_on_complete"> Show a notification when a download finishes or fails</label>
+            <label class="check"><input type="checkbox" name="resume_on_start"> Resume unfinished downloads on start</label>
+          </section>
+
+          <section class="pane" data-pane="downloads" role="tabpanel">
+            <div class="field"><span id="set-dir-label">Default download folder</span>
+              <div class="row">
+                <input name="engine.download_dir" type="text" spellcheck="false" aria-labelledby="set-dir-label" required>
+                <button type="button" class="btn" id="set-browse"><svg><use href="#i-folder"/></svg><span>Browse</span></button>
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" name="engine.categorize"> Sort into category sub-folders (Video, Music, Documents…)</label>
+            <div class="grid2">
+              <label class="field"><span>Simultaneous downloads</span><input name="engine.max_concurrent" type="number" min="1" max="16" required></label>
+              <label class="field"><span>Connections per download</span><input name="engine.connections" type="number" min="1" max="32" required></label>
+            </div>
+            <label class="field small"><span>If the file already exists</span>
+              <select name="engine.conflict"><option value="rename">Save with a new name</option><option value="overwrite">Overwrite</option></select>
+            </label>
+          </section>
+
+          <section class="pane" data-pane="network" role="tabpanel">
+            <label class="field small"><span>Speed limit (KiB/s, 0 = unlimited)</span><input name="engine.speed_limit_kib" type="number" min="0" max="10000000" required></label>
+            <div class="grid2">
+              <label class="field"><span>Connect timeout (s)</span><input name="engine.connect_timeout_secs" type="number" min="3" max="300" required></label>
+              <label class="field"><span>Read timeout (s)</span><input name="engine.read_timeout_secs" type="number" min="5" max="600" required></label>
+              <label class="field"><span>Retries per connection (0 = forever)</span><input name="engine.max_retries" type="number" min="0" max="1000" required></label>
+              <label class="field"><span>Retry delay (s)</span><input name="engine.retry_delay_secs" type="number" min="1" max="300" required></label>
+            </div>
+            <h3>Proxy</h3>
+            <div class="row">
+              <label class="field small"><span>Mode</span>
+                <select name="engine.proxy.mode"><option value="system">System (environment)</option><option value="none">No proxy</option><option value="custom">Custom</option></select>
+              </label>
+              <label class="field grow"><span>Proxy URL</span><input name="engine.proxy.url" type="text" spellcheck="false" placeholder="http://host:8080 or socks5h://host:1080"></label>
+            </div>
+            <label class="field"><span>User agent</span><input name="engine.user_agent" type="text" spellcheck="false"></label>
+          </section>
+
+          <section class="pane" data-pane="browser" role="tabpanel">
+            <label class="check"><input type="checkbox" name="browser.capture"> Take over downloads from the browser (they start in iNetFast automatically)</label>
+            <label class="check"><input type="checkbox" name="browser.show_dialog"> Ask before downloading (show the add dialog first)</label>
+            <label class="check"><input type="checkbox" name="clipboard_monitor"> Watch the clipboard: a copied download link opens the add dialog (works without the extension)</label>
+            <label class="field"><span>File types to capture (space separated)</span><textarea name="browser.extensions" rows="3" spellcheck="false"></textarea></label>
+            <label class="field small"><span>Minimum size to capture (KiB)</span><input name="browser.min_size_kib" type="number" min="0" required></label>
+            <label class="field"><span>Extra Chromium extension IDs (one per line, optional)</span><textarea name="browser.extra_extension_ids" rows="2" spellcheck="false"></textarea></label>
+            <h3>Browser connection</h3>
+            <ul class="browsers" id="browser-list"></ul>
+            <div class="row">
+              <button type="button" class="btn primary" id="btn-register">Register with browsers</button>
+              <button type="button" class="btn" id="btn-unregister">Unregister</button>
+              <button type="button" class="btn" id="btn-ext-folder"><svg><use href="#i-folder"/></svg><span>Extension folder</span></button>
+              <button type="button" class="btn" id="btn-setup-guide">Browser setup guide</button>
+            </div>
+            <ol class="help">
+              <li>Click <strong>Register with browsers</strong> (done automatically on start).</li>
+              <li>Chrome/Edge/Brave: open <code>chrome://extensions</code>, enable Developer mode, then <em>Load unpacked</em> and select the extension folder.</li>
+              <li>Firefox: open <code>about:debugging#/runtime/this-firefox</code> → <em>Load Temporary Add-on</em> → pick <code>manifest.json</code> (or install the signed .xpi from Releases).</li>
+            </ol>
+          </section>
+
+          <section class="pane" data-pane="updates" role="tabpanel">
+            <label class="check"><input type="checkbox" name="auto_check_updates"> Check for updates on start</label>
+            <div class="row">
+              <button type="button" class="btn primary" id="btn-check-update">Check now</button>
+              <span class="muted" id="update-status"></span>
+            </div>
+          </section>
+
+          <section class="pane" data-pane="about" role="tabpanel">
+            <div class="about">
+              <img src="assets/logo.webp" alt="iNetFast logo" width="72" height="72" loading="lazy">
+              <div>
+                <h3>iNetFast <span id="about-version"></span></h3>
+                <p>Free and open source download manager (MIT License).</p>
+                <p class="muted">Settings folder: <code id="about-config"></code></p>
+              </div>
+            </div>
+            <button type="button" class="btn" id="btn-reset">Reset all settings</button>
+          </section>
+        </div>
+      </div>
+      <p class="form-error" id="set-error" role="alert" hidden></p>
+      <footer class="modal-foot">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- First run: browser extension setup -->
+  <dialog id="dlg-onboard" class="modal wide" aria-labelledby="onb-title">
+    <form method="dialog" id="form-onboard">
+      <header class="modal-head"><h2 id="onb-title">Connect iNetFast to your browsers</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></header>
+      <div class="modal-body">
+        <div class="callout warn" role="note">
+          <svg><use href="#i-warn"/></svg>
+          <p><strong>Check the extension in every browser you use.</strong> iNetFast can only take over downloads in a browser that has the iNetFast extension installed and switched on. A browser without it keeps downloading files by itself.</p>
+        </div>
+        <ul class="onb-list" id="onb-list"></ul>
+        <label class="check"><input type="checkbox" id="onb-clipboard"> No extension? Watch the clipboard: copying a download link opens the add dialog.</label>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" class="btn" data-close>Remind me later</button>
+        <button type="submit" class="btn primary" autofocus>Done</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <template id="tpl-onb-chromium">
+    <li class="onb-item">
+      <div class="onb-head"><strong class="onb-name"></strong><span class="onb-status"></span></div>
+      <ol class="steps">
+        <li>Open <code class="onb-url"></code> in the address bar <button type="button" class="link-btn" data-copy-url><svg><use href="#i-copy"/></svg>Copy</button></li>
+        <li>Turn on <strong>Developer mode</strong> (switch at the top right; in Opera it is at the top).</li>
+        <li>Click <strong>Load unpacked</strong> and select this folder: <code class="onb-dir"></code>
+          <span class="onb-actions"><button type="button" class="link-btn" data-open-dir><svg><use href="#i-folder"/></svg>Open folder</button><button type="button" class="link-btn" data-copy-dir><svg><use href="#i-copy"/></svg>Copy path</button></span></li>
+        <li>Make sure <strong>iNetFast Integration</strong> is switched on, then download any file to test it.</li>
+      </ol>
+      <p class="muted small">Keep the folder where it is: the browser loads the extension from it every time it starts.</p>
+    </li>
+  </template>
+  <template id="tpl-onb-firefox">
+    <li class="onb-item">
+      <div class="onb-head"><strong class="onb-name"></strong><span class="onb-status"></span></div>
+      <ol class="steps">
+        <li>Open the iNetFast page on Firefox Add-ons <button type="button" class="link-btn" data-open-amo><svg><use href="#i-link"/></svg>Open Firefox Add-ons</button></li>
+        <li>Click <strong>Add to Firefox</strong>, then <strong>Add</strong> to confirm.</li>
+        <li>Download any file to test it.</li>
+      </ol>
+    </li>
+  </template>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>
